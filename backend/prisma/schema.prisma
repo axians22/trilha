@@ -1,0 +1,71 @@
+// Trilha: accounts and sessions (plano-2026-12-07-trilha-login.md). The connection string comes from the
+// environment at runtime (prisma.config.ts for the CLI), never from the datasource block.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  /// Always stored lowercase.
+  email       String    @unique
+  name        String?
+  /// Profile photo from the sign-in provider (Google, GitHub or LinkedIn hosts only).
+  avatarUrl   String?   @map("avatar_url")
+  /// Set by a mentor or admin: the user can't sign in. Null when not blocked.
+  blockedAt   DateTime? @map("blocked_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastLoginAt DateTime? @map("last_login_at") @db.Timestamptz(3)
+
+  sessions   Session[]
+  identities UserIdentity[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// sha256 of the cookie token; the raw token is never stored.
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model UserIdentity {
+  /// "microsoft" | "github" | "linkedin".
+  provider    String
+  /// The provider's stable user id (Microsoft: "<tid>:<oid>").
+  subject     String   @db.VarChar(200)
+  userId      String   @map("user_id") @db.Uuid
+  /// The verified e-mail the provider gave on the last sign-in.
+  email       String
+  linkedAt    DateTime @default(now()) @map("linked_at") @db.Timestamptz(3)
+  lastLoginAt DateTime @default(now()) @map("last_login_at") @db.Timestamptz(3)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@index([userId])
+  @@map("user_identities")
+}
+
+/// An e-mail a mentor invited: it may sign in.
+model Invitation {
+  /// Always stored lowercase.
+  email     String   @id
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("invitations")
+}

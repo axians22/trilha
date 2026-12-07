@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+
+/* Trilha design tokens: the "ice and ink" palette of the mockup, softened for eye comfort (plano-2026-12-07-trilha-login.md).
+   `--color-*: initial` removes Tailwind's built-in palettes, so colors are only written through the semantic tokens
+   below (e.g. bg-[var(--panel)]). Light and dark come from light-dark() and the OS preference, or the person's choice (lib/theme.ts). */
+@theme {
+  --color-*: initial;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display: 'Space Grotesk', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Ground, text and surfaces. */
+  --bg: light-dark(#e9eff0, #172228);
+  --text: light-dark(#21333b, #d3dee1);
+  /* Secondary text. */
+  --text-soft: light-dark(#4a5f68, #9fb2b9);
+  --panel: light-dark(#f7f9f9, #1f2d34);
+  --line: light-dark(#cfdbde, #33464e);
+  /* A stop of the trail not done yet. */
+  --stop: light-dark(#d5e2e5, #2b3d45);
+
+  /* Teal. --accent is a fill (buttons, trail dots), with dark text on it, never white. --accent-ink is teal that
+     reads as text and as a focus ring. */
+  --accent: #6fb3b8;
+  --on-accent: #172228;
+  --accent-ink: light-dark(#1f6469, #8fcbd0);
+
+  /* States. */
+  --warn-ink: light-dark(#a23a32, #f0b3ac);
+  --warn-bg: light-dark(#f6e9e7, #372528);
+  --ok-ink: light-dark(#216b50, #7cc7a8);
+
+  /* The header bar: ink in both themes (a step lighter on the dark ground, so it still reads as a bar). */
+  --bar-bg: light-dark(#243a43, #1f2d34);
+  --bar-text: #dbe6e9;
+  --bar-line: #48626c;
+
+  /* Brand marks of the sign-in providers: the one exception to the token rule. */
+  --logo-microsoft-red: #f25022;
+  --logo-microsoft-green: #7fba00;
+  --logo-microsoft-blue: #00a4ef;
+  --logo-microsoft-yellow: #ffb900;
+  --logo-linkedin: #0a66c2;
+  --logo-linkedin-ink: #ffffff;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* On the ink bar the dark teal would be under 3:1: the bright one is used there. */
+.on-bar :focus-visible {
+  outline-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

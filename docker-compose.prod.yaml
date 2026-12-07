@@ -1,0 +1,92 @@
+# Produção (Coolify, tipo "Docker Compose"). Passo a passo em docs/DEPLOY.md.
+# Só o serviço `web` recebe tráfego de fora; banco e API ficam na rede interna.
+name: trilha-prod
+
+x-database-url: &database-url postgresql://trilha:${POSTGRES_PASSWORD}@db:5432/trilha
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trilha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: trilha
+    volumes:
+      - trilha_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U trilha -d trilha']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Aplica as migrações e termina; a API só sobe depois.
+  migrate:
+    build:
+      context: ./backend
+      target: build
+    restart: 'no'
+    command: ['npx', 'prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database-url
+      COOKIE_SECURE: 'true'
+      APP_ORIGINS: ${APP_ORIGINS:?defina APP_ORIGINS}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?defina ENCRYPTION_KEY}
+      MENTOR_EMAILS: ${MENTOR_EMAILS:?defina MENTOR_EMAILS}
+      ALLOWED_EMAILS: ${ALLOWED_EMAILS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_DAYS: ${SESSION_DAYS:-30}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+    expose:
+      - '3350'
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3350/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    # O Coolify usa esta porta para configurar o Traefik.
+    expose:
+      - '80'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  trilha_pgdata:

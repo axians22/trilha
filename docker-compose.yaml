@@ -1,0 +1,24 @@
+# Trilha local development: only the database (the API and the site run natively, see README.md).
+# Dev-only credentials; published on loopback only.
+name: trilha
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trilha
+      POSTGRES_PASSWORD: trilha-dev
+      POSTGRES_DB: trilha
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - trilha_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U trilha -d trilha']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  trilha_pgdata:
