@@ -25,6 +25,7 @@ model User {
 
   sessions   Session[]
   identities UserIdentity[]
+  progress   Progress[]
 
   @@map("users")
 }
@@ -68,4 +69,26 @@ model Invitation {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("invitations")
+}
+
+/// What a mentor set for a stage of the trail (0 = HR interview, 1 to 6 = meetings). No row: nothing set yet.
+model Stage {
+  number    Int       @id
+  meetingAt DateTime? @map("meeting_at") @db.Timestamptz(3)
+  task      String    @default("")
+
+  @@map("stages")
+}
+
+/// One student's attendance and homework on a stage.
+model Progress {
+  userId      String    @map("user_id") @db.Uuid
+  stage       Int
+  attended    Boolean   @default(false)
+  submission  String?
+  submittedAt DateTime? @map("submitted_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, stage])
+  @@map("progress")
 }

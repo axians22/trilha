@@ -1,6 +1,6 @@
 # Trilha
 
-Site da mentoria de entrevistas, parceiro do Scalex. Aplicação separada, com repositório e banco próprios. Fase 1: só o login, igual ao do Scalex (Google, Microsoft,
+Site da mentoria de entrevistas, parceiro do Scalex. Aplicação separada, com repositório e banco próprios. Tem convites, acompanhamento das etapas e login igual ao do Scalex (Google, Microsoft,
 GitHub e LinkedIn, sessão opaca em cookie). Plano: `docs/claude-stack/plano-2026-12-07-trilha-login.md`.
 
 - `backend/`: API NestJS na porta 3350, banco `trilha` no Postgres do `docker-compose.yaml` (porta 5435).

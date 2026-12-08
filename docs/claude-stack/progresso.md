@@ -37,3 +37,8 @@
 
 - `docker-compose.prod.yaml`, Dockerfiles e nginx (cabeçalhos e limite no login), no molde do Scalex. Passos em
   `docs/DEPLOY.md`.
+
+## Acompanhamento (2026-12-08)
+
+- Aluno vê as 7 etapas e entrega a tarefa; mentor define datas e tarefas, marca presença e lê entregas.
+- Decisões: uma turma só; sem upload; a etapa de RH conclui só com a entrega (não tem encontro).

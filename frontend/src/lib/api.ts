@@ -66,7 +66,7 @@ async function toApiError(res: Response): Promise<ApiError> {
  * (credentials same-origin) and the browser sends the Origin header the backend checks. A request that never got an
  * answer becomes an ApiError with code NETWORK; a 401 also tells the app the session is gone.
  */
-export async function api<T>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   const init: RequestInit = { method, credentials: 'same-origin', headers };
   if (body !== undefined) {

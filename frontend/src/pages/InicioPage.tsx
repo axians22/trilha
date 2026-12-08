@@ -2,22 +2,16 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthContext.tsx';
 import { Layout } from '../components/Layout.tsx';
+import { StudentTrail } from '../components/StudentTrail.tsx';
 import { Avatar } from '../components/ui/Avatar.tsx';
 import { Button } from '../components/ui/Button.tsx';
-import { Calendar, LogOut, Spinner } from '../components/ui/icons.tsx';
+import { LogOut, Spinner } from '../components/ui/icons.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
 import { errorMessage } from '../lib/api.ts';
 import { firstName, ROLE_LABEL } from '../lib/sign-in.ts';
 import type { Me } from '../lib/types.ts';
 
-/** What arrives in the next phase, said for each role. */
-const NEXT_PHASE: Record<Me['role'], string> = {
-  student:
-    'Sua trilha chega na próxima fase. Aqui você vai ver as etapas, a data do próximo encontro e o que falta para concluir cada uma.',
-  mentor: 'Sua turma chega na próxima fase. Aqui você vai ver os alunos, os encontros marcados e o que cada um entregou.',
-};
-
-/** "/inicio": the signed-in person's start page. Phase 1 only greets them and lets them sign out. */
+/** "/inicio": the signed-in person's start page. A student sees the trail; a mentor, the way to the class and the invitations. */
 export function InicioPage({ me }: { me: Me }) {
   const { logout } = useAuth();
   const [leaving, setLeaving] = useState(false);
@@ -69,19 +63,18 @@ export function InicioPage({ me }: { me: Me }) {
               </p>
             </div>
           </div>
-          <div className="mt-6 flex items-start gap-3 border-t border-[var(--line)] pt-5">
-            <Calendar size={20} className="mt-0.5 text-[var(--accent-ink)]" />
-            <div className="min-w-0">
-              <h2 className="m-0 text-lg">{me.role === 'mentor' ? 'Sua turma' : 'Sua trilha'}</h2>
-              <p className="m-0 mt-1 text-[15px] text-[var(--text-soft)]">{NEXT_PHASE[me.role]}</p>
-            </div>
-          </div>
           {me.role === 'mentor' && (
-            <Link to="/convites" className="mt-5 inline-flex min-h-11 items-center font-semibold text-[var(--accent-ink)]">
-              Gerenciar convites
-            </Link>
+            <nav aria-label="Mentoria" className="mt-6 flex flex-wrap gap-x-6 border-t border-[var(--line)] pt-4">
+              <Link to="/turma" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-ink)]">
+                Acompanhar a turma
+              </Link>
+              <Link to="/convites" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-ink)]">
+                Gerenciar convites
+              </Link>
+            </nav>
           )}
         </section>
+        {me.role === 'student' && <StudentTrail />}
       </div>
     </Layout>
   );

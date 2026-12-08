@@ -69,7 +69,7 @@ describe('App routes', () => {
     renderAt('/inicio');
     expect(await screen.findByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeInTheDocument();
     expect(screen.getByText('Aluno')).toBeInTheDocument();
-    expect(screen.getByText(/Sua trilha chega na próxima fase/)).toHaveTextContent('o que falta para concluir cada uma');
+    expect(screen.getByRole('heading', { name: /Sua trilha/ })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
 
@@ -81,16 +81,16 @@ describe('App routes', () => {
     expect(screen.queryByText(/Sua sessão terminou/)).not.toBeInTheDocument();
   });
 
-  it('labels a mentor and talks about the class', async () => {
+  it('labels a mentor and links to the class', async () => {
     mockApi({ 'GET /me': { status: 200, body: { ...ANA, role: 'mentor', name: 'Bruno Lima' } } });
     renderAt('/inicio');
     expect(await screen.findByRole('heading', { name: 'Olá, Bruno' })).toBeInTheDocument();
     expect(screen.getByText('Mentor')).toBeInTheDocument();
-    expect(screen.getByText(/Sua turma chega na próxima fase/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acompanhar a turma' })).toBeInTheDocument();
   });
 
   it('stays signed in and says why when Sair cannot reach the server', async () => {
-    mockApi({ 'GET /me': { status: 200, body: ANA }, 'POST /auth/logout': { status: 503 } });
+    mockApi({ 'GET /me': { status: 200, body: ANA }, 'GET /trail': { status: 200, body: { stages: [] } }, 'POST /auth/logout': { status: 503 } });
     renderAt('/inicio');
     await userEvent.click(await screen.findByRole('button', { name: 'Sair' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Não foi possível sair/);

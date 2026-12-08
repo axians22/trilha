@@ -28,7 +28,7 @@ export async function createTestApp(customize: (b: TestingModuleBuilder) => Test
 
 /** Empties every table (keeps the migration history). */
 export async function resetDatabase(app: INestApplication): Promise<void> {
-  await app.get(PrismaService).$executeRawUnsafe('TRUNCATE TABLE "invitations", "users", "sessions", "user_identities" RESTART IDENTITY CASCADE');
+  await app.get(PrismaService).$executeRawUnsafe('TRUNCATE TABLE "stages", "progress", "invitations", "users", "sessions", "user_identities" RESTART IDENTITY CASCADE');
 }
 
 /** Signs in through the real route and returns the Cookie header value. */

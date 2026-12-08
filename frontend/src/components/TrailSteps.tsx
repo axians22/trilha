@@ -1,5 +1,5 @@
 /** The stops of the trail, in order (the names of the approved mockup). */
-const STOPS: readonly { title: string; detail: string }[] = [
+export const STOPS: readonly { title: string; detail: string }[] = [
   { title: 'Entrevista de RH', detail: 'No seu ritmo, antes dos encontros' },
   { title: 'Diagnóstico', detail: 'Encontro 1, ao vivo, 1 hora' },
   { title: 'Código por padrões', detail: 'Encontro 2, ao vivo, 1 hora' },
