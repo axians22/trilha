@@ -117,6 +117,45 @@ export function HrReading() {
   );
 }
 
+export function ProfileReading() {
+  return (
+    <>
+      <Section title="O que melhorar no currículo">
+        <List
+          items={[
+            'Em inglês, em PDF: uma página com menos de 10 anos de experiência, no máximo duas acima disso. Corte o que você não consegue justificar.',
+            'Layout simples, de uma coluna, sem foto, tabelas, gráficos ou barras de nível: os sistemas de triagem precisam conseguir ler o texto.',
+            'No topo: nome, cargo que você quer, e-mail, LinkedIn e GitHub. Sem CPF, endereço completo, idade ou estado civil.',
+            'Um resumo de 2 ou 3 linhas: anos de experiência, tecnologias principais e o seu melhor resultado.',
+            'Em cada experiência, escreva o que mudou por sua causa, não a sua função: "I reduced the API response time from 2 s to 300 ms".',
+            'Use números onde eles existirem, com uma referência de comparação. Onde não houver, diga o valor que o trabalho trouxe, sem inventar.',
+            'Comece os itens com verbos de ação: built, led, reduced, migrated, automated.',
+            'Ajuste para cada vaga: mantenha a base (uns 80%) e adapte título, resumo e a ordem dos resultados.',
+            'Confira os requisitos obrigatórios da vaga antes de se candidatar, e use os termos dela para o que você de fato conhece.',
+          ]}
+        />
+        <Trap title="Evite">Mandar o mesmo currículo para dezenas de vagas. Vale mais ajustar e enviar para 10 do que disparar para 100.</Trap>
+        <Trap title="Sobre o robô de triagem (ATS)">Há quem diga que ele elimina por palavra-chave e há recrutadores que dizem que isso é mito. Nos dois casos o caminho é o mesmo: texto fácil de ler, termos da vaga e prova deles nas suas experiências.</Trap>
+      </Section>
+      <Section title="O que melhorar no LinkedIn">
+        <List
+          items={[
+            'Perfil em inglês, com uma foto nítida, de rosto, fundo simples.',
+            'Use nomes de cargo e de tecnologia que recrutadores pesquisam, no título, no "About", nas experiências e nas competências.',
+            'Título com cargo e tecnologias, por exemplo "Backend Engineer | Java, Spring, AWS", e não só o nome da empresa.',
+            'Seção "About" em primeira pessoa: o que você faz, seus melhores resultados e o que procura.',
+            'Experiências com os mesmos resultados do currículo, com datas e cargos iguais.',
+            'Preencha as competências e fixe as três principais; peça recomendações a quem trabalhou com você.',
+            'Ative "Open to work" visível só para recrutadores e ajuste o endereço do perfil para o seu nome.',
+            'Coloque em destaque um projeto, um repositório ou um texto seu.',
+          ]}
+        />
+        <Trap title="Confira">Currículo e LinkedIn precisam contar a mesma história: o recrutador compara os dois.</Trap>
+      </Section>
+    </>
+  );
+}
+
 const STAR = [
   ['S', 'Situation (situação)', 'O contexto: onde, quando, qual era o problema. Uma ou duas frases.', 'Our payment system went down every Black Friday.'],
   ['T', 'Task (tarefa)', 'Qual era a sua responsabilidade naquilo.', 'I was responsible for fixing it before the next one.'],

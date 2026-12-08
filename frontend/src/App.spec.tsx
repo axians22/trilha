@@ -31,7 +31,7 @@ describe('App routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Chegue pronto/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Continuar com GitHub' })).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'As etapas da Trilha' })).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(screen.getByRole('list', { name: 'As etapas da Trilha' })).getAllByRole('listitem')).toHaveLength(8);
     // Every stage is open from the start: nothing on the page says one unlocks the next.
     expect(screen.getByText(/Todas as etapas ficam abertas desde o primeiro dia/)).toBeInTheDocument();
     expect(screen.queryByText(/quando a anterior termina/)).not.toBeInTheDocument();

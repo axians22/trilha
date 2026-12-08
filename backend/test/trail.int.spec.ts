@@ -22,29 +22,35 @@ describe('trail tracking', () => {
     expect((await put(student, '/trail/1/submission', { text: 'https://example.com/cv' })).status).toBe(204);
 
     let stages = (await get(student, '/trail')).body.stages;
-    expect(stages).toHaveLength(7);
-    expect(stages[1]).toMatchObject({ task: 'Currículo', meetingAt: '2027-01-10T22:00:00.000Z', done: false });
-    expect(stages[0].done).toBe(true);
+    expect(stages).toHaveLength(8);
+    expect(stages[2]).toMatchObject({ task: 'Currículo', meetingAt: '2027-01-10T22:00:00.000Z', done: false });
+    expect(stages[1].done).toBe(true);
 
     const list = (await get(mentor, '/students')).body;
     expect(list).toMatchObject({ total: 1, items: [{ email: 'aluna@example.com', done: 1 }] });
     const id = list.items[0].id;
     expect((await put(mentor, `/students/${id}/stages/1/attendance`, { attended: true })).status).toBe(204);
     stages = (await get(mentor, `/students/${id}`)).body.stages;
-    expect(stages[1]).toMatchObject({ attended: true, submission: 'https://example.com/cv', done: true });
+    expect(stages[2]).toMatchObject({ attended: true, submission: 'https://example.com/cv', done: true });
 
     await put(student, '/trail/2/work', { checks: [0, 1], quiz: [] });
     await put(mentor, `/students/${id}/stages/1/review`, { scores: [4, 3, 2, 1, 4, 3], feedback: 'Bom' });
     stages = (await get(student, '/trail')).body.stages;
-    expect(stages[1]).toMatchObject({ scores: [4, 3, 2, 1, 4, 3], feedback: 'Bom' });
-    expect(stages[2]).toMatchObject({ checks: [0, 1], delivered: false });
+    expect(stages[2]).toMatchObject({ scores: [4, 3, 2, 1, 4, 3], feedback: 'Bom' });
+    expect(stages[3]).toMatchObject({ checks: [0, 1], delivered: false });
+  });
+
+  it('the résumé stage comes first and is done with the delivery', async () => {
+    const student = await loginCookie(app, 'aluna@example.com');
+    expect((await put(student, '/trail/-1/submission', { text: 'https://example.com/cv' })).status).toBe(204);
+    expect((await get(student, '/trail')).body.stages[0]).toMatchObject({ number: -1, done: true });
   });
 
   it('keeps students apart and out of the mentor routes', async () => {
     const one = await loginCookie(app, 'aluna@example.com');
     const two = await loginCookie(app, 'bloqueada@example.com');
     await put(one, '/trail/2/submission', { text: 'só minha' });
-    expect((await get(two, '/trail')).body.stages[2].submission).toBeNull();
+    expect((await get(two, '/trail')).body.stages[3].submission).toBeNull();
     const id = (await get(one, '/me')).body.id;
     expect((await get(two, '/students')).status).toBe(403);
     expect((await get(two, `/students/${id}`)).status).toBe(403);

@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Layout } from '../components/Layout.tsx';
 import { StudentPanel } from '../components/StudentPanel.tsx';
-import { STOPS } from '../components/TrailSteps.tsx';
+import { stop, stopLabel } from '../components/TrailSteps.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
 import { api, errorMessage } from '../lib/api.ts';
@@ -23,7 +23,7 @@ function StageForm({ stage }: { stage: Stage }) {
   const [callUrl, setCallUrl] = useState(stage.callUrl);
   const [message, setMessage] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const title = STOPS[stage.number]?.title ?? '';
+  const title = stop(stage.number)?.title ?? '';
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -40,7 +40,7 @@ function StageForm({ stage }: { stage: Stage }) {
   return (
     <details className={PANEL}>
       <summary className="cursor-pointer font-semibold">
-        {stage.number === 0 ? 'RH' : stage.number}. {title}
+        {stopLabel(stage.number)}. {title}
       </summary>
       <form onSubmit={(e) => void save(e)} aria-label={title} className="mt-3 flex flex-col gap-2">
         {stage.number > 0 && (
@@ -113,7 +113,7 @@ export function TurmaPage() {
           <h1 className="m-0 text-[clamp(28px,4vw,40px)]">Turma</h1>
           {students && (
             <p className="m-0 mt-1.5 text-[var(--text-soft)]">
-              {students.total} {students.total === 1 ? 'aluno' : 'alunos'} · {summary?.today ? `encontro ${summary.today}, ${STOPS[summary.today]?.title}` : 'antes do primeiro encontro'}
+              {students.total} {students.total === 1 ? 'aluno' : 'alunos'} · {summary?.today ? `encontro ${summary.today}, ${stop(summary.today)?.title}` : 'antes do primeiro encontro'}
             </p>
           )}
         </div>
@@ -149,8 +149,8 @@ export function TurmaPage() {
                             {s.name || s.email}
                           </button>
                         </td>
-                        <td className="p-3">{s.current === 0 ? 'RH' : `${s.current}. ${STOPS[s.current]?.title}`}</td>
-                        <td className="p-3">{s.current === 0 ? 'No ritmo dele' : s.attended ? 'Presente' : s.current < (summary?.today ?? 0) ? 'Faltou' : 'A fazer'}</td>
+                        <td className="p-3">{s.current <= 0 ? stop(s.current)?.title : `${s.current}. ${stop(s.current)?.title}`}</td>
+                        <td className="p-3">{s.current <= 0 ? 'No ritmo do aluno' : s.attended ? 'Presente' : s.current < (summary?.today ?? 0) ? 'Faltou' : 'A fazer'}</td>
                         <td className="p-3">{s.delivered ? 'Entregue' : s.started ? 'Em andamento' : 'Pendente'}</td>
                       </tr>
                     ))}

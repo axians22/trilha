@@ -1,6 +1,6 @@
 # Trilha: convenções do projeto
 
-Site da mentoria de entrevistas (RH e seis encontros ao vivo), parceiro do Scalex, mas uma aplicação separada:
+Site da mentoria de entrevistas (currículo e LinkedIn, RH e seis encontros ao vivo), parceiro do Scalex, mas uma aplicação separada:
 repositório, banco e deploy próprios. Backend NestJS (`backend/`), frontend React + Tailwind (`frontend/`), Postgres
 do `docker-compose.yaml` (porta 5435). Documentação em `docs/claude-stack/` (planos, QA, segurança, progresso).
 

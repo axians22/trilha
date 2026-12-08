@@ -48,3 +48,8 @@
 - Aluno e mentor seguem o "Trilha mockup", com a paleta nova. Entrega com lista da tarefa e link; quiz; nota na régua e
   feedback; link da chamada e arquivo de agenda.
 - Fora: "Remarcar" e "Mandar lembrete" (precisariam de agendamento e de envio de mensagens).
+
+## Etapa de currículo e LinkedIn
+
+- Nova etapa -1, antes do RH, no ritmo do aluno: dicas, lista, link e retorno do mentor. Sem migração.
+- Os textos das dicas foram escritos pelo assistente: revisar.

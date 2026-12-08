@@ -31,7 +31,7 @@ export function HomePage() {
             Chegue pronto à entrevista, uma etapa de cada vez.
           </h1>
           <p className="m-0 mt-4 max-w-[38rem] text-[17px] text-[var(--text-soft)]">
-            A Trilha tem a entrevista de RH e seis encontros ao vivo de uma hora com o seu mentor. Todas as etapas ficam
+            A Trilha tem o currículo e LinkedIn, a entrevista de RH e seis encontros ao vivo de uma hora com o seu mentor. Todas as etapas ficam
             abertas desde o primeiro dia: você avança no seu ritmo, e cada uma é marcada como concluída quando você
             participa e entrega a tarefa.
           </p>

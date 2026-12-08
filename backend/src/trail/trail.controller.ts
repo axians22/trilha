@@ -9,7 +9,7 @@ import { AppConfig } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isDone, STAGE_NUMBERS, TrailService } from './trail.service.js';
 
-const stageParam = new ZodValidationPipe(z.string().regex(/^[0-6]$/).transform(Number));
+const stageParam = new ZodValidationPipe(z.string().regex(/^(-1|[0-6])$/).transform(Number));
 const idParam = new ZodValidationPipe(z.uuid());
 const submissionSchema = z.strictObject({ text: z.string().trim().max(5000) });
 const workSchema = z.strictObject({ checks: z.array(z.number().int().min(0).max(9)).max(10), quiz: z.array(z.number().int().min(-1).max(3)).max(4) });
@@ -107,7 +107,7 @@ export class StudentsController {
       hrDone: all.filter((s) => s.hrDone).length,
       presentToday: all.filter((s) => s.presentToday).length,
       waitingScore: all.reduce((n, s) => n + s.waitingScore, 0),
-      behind: all.filter((s) => s.current < today).length,
+      behind: today > 0 ? all.filter((s) => s.current < today).length : 0,
     };
     return { items: all.slice((page - 1) * pageSize, page * pageSize), total: all.length, page, pageSize, summary };
   }

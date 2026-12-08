@@ -1,5 +1,10 @@
+/** Stage numbers start at -1 (résumé and LinkedIn); 0 is the HR interview; 1 to 6 are the meetings. */
+export const stop = (n: number) => STOPS[n + 1];
+export const stopLabel = (n: number) => (n === -1 ? 'CV' : n === 0 ? 'RH' : String(n));
+
 /** The stops of the trail, in order (the names of the approved mockup). */
 export const STOPS: readonly { title: string; detail: string }[] = [
+  { title: 'Currículo e LinkedIn', detail: 'No seu ritmo, antes de tudo' },
   { title: 'Entrevista de RH', detail: 'No seu ritmo, antes dos encontros' },
   { title: 'Diagnóstico', detail: 'Encontro 1, ao vivo, 1 hora' },
   { title: 'Código por padrões', detail: 'Encontro 2, ao vivo, 1 hora' },
@@ -10,7 +15,7 @@ export const STOPS: readonly { title: string; detail: string }[] = [
 ];
 
 /**
- * The trail drawn as a line of stops: the HR interview in teal, the meetings numbered after it. Every stop is open from
+ * The trail drawn as a line of stops: the two self-paced stops in teal, the meetings numbered after it. Every stop is open from
  * day one (the owner's decision); a stop is done with attendance and the homework handed in.
  * A plain ordered list for screen readers; the line and the dots are decoration.
  */
@@ -25,10 +30,10 @@ export function TrailSteps() {
           <span
             aria-hidden="true"
             className={`z-[1] grid h-10 w-10 place-items-center rounded-full border-[3px] border-[var(--bg)] font-display text-base font-semibold ${
-              i === 0 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--stop)] text-[var(--text-soft)]'
+              i < 2 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--stop)] text-[var(--text-soft)]'
             }`}
           >
-            {i === 0 ? 'RH' : i}
+            {stopLabel(i - 1)}
           </span>
           <span className="min-w-0">
             <span className="block text-[15px] font-semibold leading-snug">{stop.title}</span>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from '../lib/api.ts';
 import { HOMEWORK, QUIZ } from '../lib/stage-content.ts';
 import { CRITERIA, FIELD, PANEL, shortDate, type Stage } from '../lib/trail.ts';
-import { STOPS } from './TrailSteps.tsx';
+import { stop, stopLabel } from './TrailSteps.tsx';
 import { Button } from './ui/Button.tsx';
 import { Notice } from './ui/Notice.tsx';
 
@@ -41,10 +41,12 @@ function Review({ id, stage, onChanged }: { id: string; stage: Stage; onChanged:
 
   return (
     <div className="mt-4 flex flex-col gap-3">
+      {stage.number > 0 && (
       <label className="flex min-h-11 items-center gap-2 font-semibold">
         <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={stage.attended} onChange={(e) => void send(() => api('PUT', `${base}/attendance`, { attended: e.target.checked }), 'Presença atualizada.')} />
         Presente no encontro
       </label>
+      )}
       <p className="m-0 text-[15px]">
         <strong>Tarefa: </strong>
         {stage.delivered ? stage.submission ? <Delivered text={stage.submission} /> : 'entregue, sem link' : 'ainda não entregue'}
@@ -102,7 +104,7 @@ export function StudentPanel({ id, current, onChanged }: { id: string; current: 
           <select aria-label="Etapa" value={number} onChange={(e) => setNumber(Number(e.target.value))} className={`${FIELD} mt-2`}>
             {student.stages.map((s) => (
               <option key={s.number} value={s.number}>
-                {s.number === 0 ? 'RH' : `${s.number}.`} {STOPS[s.number]?.title}
+                {stopLabel(s.number)}. {stop(s.number)?.title}
                 {s.done ? ' (concluída)' : ''}
               </option>
             ))}
@@ -122,7 +124,7 @@ export function StudentPanel({ id, current, onChanged }: { id: string; current: 
             </ul>
           ) : (
             <>
-              <p className="m-0 mt-2 text-[var(--text-soft)]">{stage.meetingAt ? shortDate(stage.meetingAt) : 'Data a combinar'}</p>
+              <p className="m-0 mt-2 text-[var(--text-soft)]">{number < 0 ? 'No ritmo do aluno' : stage.meetingAt ? shortDate(stage.meetingAt) : 'Data a combinar'}</p>
               <Review
                 key={number}
                 id={id}

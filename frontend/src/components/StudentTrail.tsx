@@ -3,14 +3,14 @@ import { api, errorMessage } from '../lib/api.ts';
 import { BRING, HOMEWORK, QUIZ } from '../lib/stage-content.ts';
 import { addToCalendar, dayOfMonth, FIELD, hour, isToday, PANEL, shortDate, type Stage, weekdayMonth } from '../lib/trail.ts';
 import { Rubric } from './Rubric.tsx';
-import { HrReading, StarReading } from './StageReading.tsx';
-import { STOPS } from './TrailSteps.tsx';
+import { HrReading, ProfileReading, StarReading } from './StageReading.tsx';
+import { stop, stopLabel } from './TrailSteps.tsx';
 import { Button } from './ui/Button.tsx';
 import { buttonClass } from './ui/button-styles.ts';
 import { Check } from './ui/icons.tsx';
 import { Notice } from './ui/Notice.tsx';
 
-const title = (n: number) => STOPS[n]?.title ?? '';
+const title = (n: number) => stop(n)?.title ?? '';
 const SECTION = 'mt-4 border-t border-[var(--line)] pt-4';
 const OK = 'm-0 flex items-center gap-1.5 font-semibold text-[var(--ok-ink)]';
 const HERO_BUTTON = 'min-h-11 cursor-pointer rounded-[10px] border border-current bg-transparent px-4 text-[15px] font-semibold';
@@ -18,41 +18,42 @@ const HERO_BUTTON = 'min-h-11 cursor-pointer rounded-[10px] border border-curren
 /** The inverted band on top: what comes next. */
 function Hero({ stages, onOpen }: { stages: Stage[]; onOpen: (n: number) => void }) {
   const next = stages.find((s) => !s.done);
-  const first = stages[1];
-  const shown = next?.number === 0 ? first : next;
+  const first = stages.find((s) => s.number === 1);
+  const selfPaced = next !== undefined && next.number <= 0;
+  const shown = selfPaced ? first : next;
   const when = shown?.meetingAt ?? null;
   return (
     <section aria-label="Próximo passo" className="grid items-center gap-5 rounded-[18px] bg-[var(--text)] p-5 text-[var(--bg)] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8 sm:p-8">
       <div className="text-center font-display leading-none sm:border-r sm:border-current sm:pr-8">
-        <small className="mb-1.5 block text-sm font-semibold">{!next ? 'Concluída' : next.number === 0 ? 'Antes de' : when && isToday(when) ? 'Hoje' : `Encontro ${next.number}`}</small>
+        <small className="mb-1.5 block text-sm font-semibold">{!next ? 'Concluída' : selfPaced ? 'Antes de' : when && isToday(when) ? 'Hoje' : `Encontro ${next.number}`}</small>
         <strong className="block text-[56px] font-medium">{when ? dayOfMonth(when) : '--'}</strong>
         <span className="text-[15px]">{when ? weekdayMonth(when) : 'a combinar'}</span>
       </div>
       <div className="min-w-0">
-        <p className="m-0 opacity-75">{!next ? 'As 7 etapas estão feitas' : next.number === 0 ? 'Etapa de RH · no seu ritmo' : `Encontro ${next.number} de 6 · ${when ? `${shortDate(when)}, ${hour(when)}` : 'data a combinar'}`}</p>
+        <p className="m-0 opacity-75">{!next ? 'Todas as etapas estão feitas' : selfPaced ? `${next.number === 0 ? 'Etapa de RH' : 'Primeiro passo'} · no seu ritmo` : `Encontro ${next.number} de 6 · ${when ? `${shortDate(when)}, ${hour(when)}` : 'data a combinar'}`}</p>
         <h2 className="m-0 my-1 text-[clamp(22px,3vw,30px)]">{next ? title(next.number) : 'Mentoria concluída'}</h2>
         <p className="m-0 opacity-75">
           {!next
             ? 'Siga o seu plano de 30 dias e as candidaturas. Boa sorte nas entrevistas.'
-            : next.number === 0
+            : selfPaced
               ? `Conclua antes do encontro 1${first?.meetingAt ? `, ao vivo em ${shortDate(first.meetingAt)}, ${hour(first.meetingAt)}` : ''}.`
               : 'Ao vivo com seu mentor, 1 hora por chamada de vídeo.'}
         </p>
       </div>
       <div className="flex flex-wrap gap-2 sm:flex-col">
-        {next?.number === 0 && (
-          <Button variant="primary" onClick={() => onOpen(0)}>
+        {next && selfPaced && (
+          <Button variant="primary" onClick={() => onOpen(next.number)}>
             Continuar a etapa
           </Button>
         )}
-        {next && next.number > 0 && next.callUrl && (
+        {next && !selfPaced && next.callUrl && (
           <a href={next.callUrl} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'primary' }, 'no-underline')}>
             Entrar na chamada
           </a>
         )}
         {shown && when && (
           <button type="button" className={HERO_BUTTON} onClick={() => addToCalendar(title(shown.number), when, shown.callUrl)}>
-            {next?.number === 0 ? 'Adicionar o encontro 1 à agenda' : 'Adicionar à agenda'}
+            {selfPaced ? 'Adicionar o encontro 1 à agenda' : 'Adicionar à agenda'}
           </button>
         )}
       </div>
@@ -96,12 +97,13 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
   return (
     <section aria-label={title(n)} className={`${PANEL} min-w-0`}>
       <span className="mb-2.5 inline-block rounded-full bg-[var(--stop)] px-2.5 py-0.5 text-[13px] font-semibold">
-        {n === 0 ? 'Antes de tudo' : `Encontro ${n}`} · {stage.done ? 'Concluída' : n === 0 ? 'No seu ritmo' : 'Em andamento'}
+        {n <= 0 ? 'Antes dos encontros' : `Encontro ${n}`} · {stage.done ? 'Concluída' : n <= 0 ? 'No seu ritmo' : 'Em andamento'}
       </span>
       <h2 className="m-0 text-2xl">{title(n)}</h2>
       <p className="m-0 mt-1 text-[var(--text-soft)]">
-        {n === 0 ? 'A porta de entrada de todo processo: sem passar aqui, você não chega ao técnico.' : stage.meetingAt ? `${shortDate(stage.meetingAt)}, ${hour(stage.meetingAt)}, ao vivo` : 'Data a combinar, ao vivo'}
+        {n === -1 ? 'É o que decide se chamam você para conversar.' : n === 0 ? 'A porta de entrada de todo processo: sem passar aqui, você não chega ao técnico.' : stage.meetingAt ? `${shortDate(stage.meetingAt)}, ${hour(stage.meetingAt)}, ao vivo` : 'Data a combinar, ao vivo'}
       </p>
+      {n === -1 && <ProfileReading />}
       {n === 0 && <HrReading />}
       {n > 0 && (
         <div className={SECTION}>
@@ -144,7 +146,7 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
         </div>
       )}
       <div className={SECTION}>
-        <h3 className="m-0 mb-2 text-[17px]">{n === 0 ? 'Antes do encontro 1' : 'Tarefa até o próximo encontro'}</h3>
+        <h3 className="m-0 mb-2 text-[17px]">{n <= 0 ? 'Antes do encontro 1' : 'Tarefa até o próximo encontro'}</h3>
         {stage.task && <p className="whitespace-pre-wrap break-words">{stage.task}</p>}
         {homework.map((item, i) => (
           <label key={item} className="flex cursor-pointer items-start gap-2.5 border-b border-[var(--line)] py-2">
@@ -171,7 +173,7 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
         ) : (
           <>
             <div className="mt-2.5 flex flex-wrap gap-2.5">
-              {n > 0 && <input type="text" aria-label="Link da entrega" placeholder="Link da entrega (Drive, GitHub, gravação)" maxLength={5000} value={link} onChange={(e) => setLink(e.target.value)} className={`${FIELD} flex-[1_1_14em]`} />}
+              {n !== 0 && <input type="text" aria-label="Link da entrega" placeholder={n === -1 ? 'Link do currículo ou do seu LinkedIn' : 'Link da entrega (Drive, GitHub, gravação)'} maxLength={5000} value={link} onChange={(e) => setLink(e.target.value)} className={`${FIELD} flex-[1_1_14em]`} />}
               <Button variant="primary" disabled={busy || !allChecked || !quizOk} onClick={() => void deliver()}>
                 {n === 0 ? 'Concluir etapa de RH' : 'Entregar tarefa'}
               </Button>
@@ -181,7 +183,6 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
         )}
       </div>
       {n > 0 && (
-        <>
           <div className={SECTION}>
             <h3 className="m-0 mb-2 text-[17px]">Para concluir esta etapa</h3>
             {stage.done ? (
@@ -196,12 +197,13 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
               </ul>
             )}
           </div>
+      )}
+      {n !== 0 && (
           <div className={SECTION}>
             <h3 className="m-0 mb-2 text-[17px]">Retorno do mentor</h3>
             {stage.scores.some(Boolean) && <Rubric scores={stage.scores} />}
-            {stage.feedback ? <p className="m-0 mt-3 whitespace-pre-wrap rounded-[10px] bg-[var(--bg)] p-3 text-[15px]">{stage.feedback}</p> : <p className="m-0 text-[var(--text-soft)]">Aparece aqui depois do encontro.</p>}
+            {stage.feedback ? <p className="m-0 mt-3 whitespace-pre-wrap rounded-[10px] bg-[var(--bg)] p-3 text-[15px]">{stage.feedback}</p> : <p className="m-0 text-[var(--text-soft)]">{n > 0 ? 'Aparece aqui depois do encontro.' : 'Aparece aqui quando o mentor revisar.'}</p>}
           </div>
-        </>
       )}
     </section>
   );
@@ -233,7 +235,7 @@ export function StudentTrail() {
     <div className="flex flex-col gap-5">
       <Hero stages={stages} onOpen={setChosen} />
       <div>
-        <div aria-hidden="true" className="grid grid-cols-7 gap-1.5">
+        <div aria-hidden="true" className="grid grid-cols-8 gap-1.5">
           {stages.map((s) => (
             <span key={s.number} className={`h-2 rounded ${s.done ? 'bg-[var(--accent)]' : 'bg-[var(--stop)]'}`} />
           ))}
@@ -248,12 +250,12 @@ export function StudentTrail() {
             <li key={s.number}>
               <button type="button" aria-current={s.number === open.number} onClick={() => setChosen(s.number)} className="relative grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-3.5 border-0 bg-transparent py-2 text-left text-[var(--text)]">
                 <span className={`z-[1] grid h-12 w-12 place-items-center rounded-full border-[3px] border-[var(--bg)] font-display text-lg font-semibold ${s.done ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--text)] text-[var(--bg)] ring-4 ring-[var(--stop)]'}`}>
-                  {s.done ? <Check size={20} /> : s.number === 0 ? 'RH' : s.number}
+                  {s.done ? <Check size={20} /> : stopLabel(s.number)}
                 </span>
                 <span className={`rounded-xl border bg-[var(--panel)] px-3.5 py-2.5 ${s.number === open.number ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]' : 'border-[var(--line)]'}`}>
                   <span className="block text-[15px] font-semibold">{title(s.number)}</span>
                   <span className="block text-[13px] text-[var(--text-soft)]">
-                    {s.number === 0 ? 'No seu ritmo' : s.meetingAt ? shortDate(s.meetingAt) : 'Data a combinar'} · {s.done ? 'Concluída' : 'Aberta'}
+                    {s.number <= 0 ? 'No seu ritmo' : s.meetingAt ? shortDate(s.meetingAt) : 'Data a combinar'} · {s.done ? 'Concluída' : 'Aberta'}
                   </span>
                 </span>
               </button>
