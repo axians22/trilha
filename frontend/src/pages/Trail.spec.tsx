@@ -14,7 +14,7 @@ it('the student ticks the homework and hands in the link', async () => {
   const detail = await screen.findByRole('region', { name: 'Diagnóstico' });
   const send = within(detail).getByRole('button', { name: 'Entregar tarefa' });
   expect(send).toBeDisabled();
-  await userEvent.click(within(detail).getByRole('checkbox', { name: 'Anotar 5 empresas onde quer trabalhar' }));
+  await userEvent.click(within(detail).getByRole('checkbox', { name: 'Ir no Scallex e escolher 3 vagas interessantes para você' }));
   await userEvent.type(within(detail).getByLabelText('Link da entrega'), 'https://example.com/x');
   await userEvent.click(send);
   const bodies = fetch.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => JSON.parse(String(init?.body)));

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { buttonClass } from './ui/button-styles.ts';
 
 /** The study text of the HR interview and of the STAR+L model, as written in the approved mockup. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -120,6 +121,12 @@ export function HrReading() {
 export function ProfileReading() {
   return (
     <>
+      <Section title="Faça a revisão do seu currículo">
+        <p>Passe o currículo pela revisão do Scallex, ajuste o que ela apontar e só então entregue ao mentor.</p>
+        <a href="https://www.scallex.co/tools/resume-review" target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: 'primary' }, 'no-underline')}>
+          Revisar meu currículo no Scallex
+        </a>
+      </Section>
       <Section title="O que melhorar no currículo">
         <List
           items={[

@@ -164,6 +164,11 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
             {item}
           </label>
         ))}
+        {n === 1 && (
+          <a href="https://www.scallex.co/" target="_blank" rel="noopener noreferrer" className={buttonClass({ size: 'sm' }, 'mt-2.5 no-underline')}>
+            Ver vagas no Scallex
+          </a>
+        )}
         {error && <Notice tone="warn">{error}</Notice>}
         {stage.delivered ? (
           <p className={`${OK} mt-2.5 break-all`}>
