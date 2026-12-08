@@ -64,12 +64,12 @@ describe('App routes', () => {
     const fetch = mockApi({
       'GET /me': { status: 200, body: ANA },
       'POST /auth/logout': { status: 204 },
+      'GET /trail': { status: 200, body: { stages: [] } },
       'GET /auth/config': { status: 200, body: ALL_CONFIG },
     });
     renderAt('/inicio');
     expect(await screen.findByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeInTheDocument();
     expect(screen.getByText('Aluno')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Sua trilha/ })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
 

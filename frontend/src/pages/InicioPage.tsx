@@ -46,8 +46,18 @@ export function InicioPage({ me }: { me: Me }) {
 
   return (
     <Layout actions={actions}>
-      <div className="mx-auto flex max-w-[720px] flex-col gap-5">
+      <div className={`mx-auto flex flex-col gap-5 ${me.role === 'mentor' ? 'max-w-[720px]' : ''}`}>
         {error && <Notice tone="warn">{error}</Notice>}
+        {me.role === 'student' ? (
+          <>
+            <div className="flex items-center justify-end gap-2.5 text-[15px] text-[var(--text-soft)]">
+              <h1 className="m-0 font-sans text-[15px] font-normal tracking-normal">Olá, {name}</h1>
+              <span className="sr-only">{ROLE_LABEL[me.role]}</span>
+              <Avatar name={me.name} email={me.email} url={me.avatarUrl} />
+            </div>
+            <StudentTrail />
+          </>
+        ) : (
         <section aria-labelledby="ola" className="rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-7">
           <div className="flex items-center gap-4">
             <Avatar name={me.name} email={me.email} url={me.avatarUrl} size="lg" />
@@ -74,7 +84,7 @@ export function InicioPage({ me }: { me: Me }) {
             </nav>
           )}
         </section>
-        {me.role === 'student' && <StudentTrail />}
+        )}
       </div>
     </Layout>
   );

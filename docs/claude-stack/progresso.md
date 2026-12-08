@@ -42,3 +42,9 @@
 
 - Aluno vê as 7 etapas e entrega a tarefa; mentor define datas e tarefas, marca presença e lê entregas.
 - Decisões: uma turma só; sem upload; a etapa de RH conclui só com a entrega (não tem encontro).
+
+## Telas iguais ao mockup (2026-12-08)
+
+- Aluno e mentor seguem o "Trilha mockup", com a paleta nova. Entrega com lista da tarefa e link; quiz; nota na régua e
+  feedback; link da chamada e arquivo de agenda.
+- Fora: "Remarcar" e "Mandar lembrete" (precisariam de agendamento e de envio de mensagens).

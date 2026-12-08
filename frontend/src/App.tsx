@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './auth/AuthContext.tsx';
 import { Spinner } from './components/ui/icons.tsx';
-import { AlunoPage } from './pages/AlunoPage.tsx';
 import { ConvitesPage } from './pages/ConvitesPage.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { InicioPage } from './pages/InicioPage.tsx';
@@ -33,7 +32,6 @@ export function App() {
       <Route path={HOME_PATH} element={me ? <InicioPage me={me} /> : <Navigate to="/" replace />} />
       <Route path="/convites" element={me?.role === 'mentor' ? <ConvitesPage /> : <Navigate to="/" replace />} />
       <Route path="/turma" element={me?.role === 'mentor' ? <TurmaPage /> : <Navigate to="/" replace />} />
-      <Route path="/turma/:id" element={me?.role === 'mentor' ? <AlunoPage /> : <Navigate to="/" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

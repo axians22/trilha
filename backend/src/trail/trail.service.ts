@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export const STAGE_NUMBERS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 /** Done = attendance and homework; the HR interview has no meeting, so the homework is enough. */
-export const isDone = (stage: number, p?: Pick<Progress, 'attended' | 'submission'>): boolean => Boolean(p?.submission) && (stage === 0 || Boolean(p?.attended));
+export const isDone = (stage: number, p?: Pick<Progress, 'attended' | 'submittedAt'>): boolean => Boolean(p?.submittedAt) && (stage === 0 || Boolean(p?.attended));
 
 @Injectable()
 export class TrailService {
@@ -22,7 +22,13 @@ export class TrailService {
         number,
         meetingAt: stage?.meetingAt ?? null,
         task: stage?.task ?? '',
+        callUrl: stage?.callUrl ?? '',
         attended: mine?.attended ?? false,
+        delivered: Boolean(mine?.submittedAt),
+        checks: mine?.checks ?? [],
+        quiz: mine?.quiz ?? [],
+        scores: mine?.scores ?? [],
+        feedback: mine?.feedback ?? '',
         submission: mine?.submission ?? null,
         done: isDone(number, mine),
       };

@@ -17,7 +17,7 @@ describe('trail tracking', () => {
   it('a stage is done with homework and attendance; the HR one with homework only', async () => {
     const mentor = await loginCookie(app, 'mentor@example.com');
     const student = await loginCookie(app, 'aluna@example.com');
-    expect((await put(mentor, '/stages/1', { meetingAt: '2027-01-10T22:00:00.000Z', task: 'Currículo' })).status).toBe(204);
+    expect((await put(mentor, '/stages/1', { meetingAt: '2027-01-10T22:00:00.000Z', task: 'Currículo', callUrl: '' })).status).toBe(204);
     expect((await put(student, '/trail/0/submission', { text: 'feito' })).status).toBe(204);
     expect((await put(student, '/trail/1/submission', { text: 'https://example.com/cv' })).status).toBe(204);
 
@@ -32,6 +32,12 @@ describe('trail tracking', () => {
     expect((await put(mentor, `/students/${id}/stages/1/attendance`, { attended: true })).status).toBe(204);
     stages = (await get(mentor, `/students/${id}`)).body.stages;
     expect(stages[1]).toMatchObject({ attended: true, submission: 'https://example.com/cv', done: true });
+
+    await put(student, '/trail/2/work', { checks: [0, 1], quiz: [] });
+    await put(mentor, `/students/${id}/stages/1/review`, { scores: [4, 3, 2, 1, 4, 3], feedback: 'Bom' });
+    stages = (await get(student, '/trail')).body.stages;
+    expect(stages[1]).toMatchObject({ scores: [4, 3, 2, 1, 4, 3], feedback: 'Bom' });
+    expect(stages[2]).toMatchObject({ checks: [0, 1], delivered: false });
   });
 
   it('keeps students apart and out of the mentor routes', async () => {
@@ -43,15 +49,17 @@ describe('trail tracking', () => {
     expect((await get(two, '/students')).status).toBe(403);
     expect((await get(two, `/students/${id}`)).status).toBe(403);
     expect((await put(two, `/students/${id}/stages/1/attendance`, { attended: true })).status).toBe(403);
-    expect((await put(two, '/stages/1', { meetingAt: null, task: 'x' })).status).toBe(403);
+    expect((await put(two, '/stages/1', { meetingAt: null, task: 'x', callUrl: '' })).status).toBe(403);
+    expect((await put(two, `/students/${id}/stages/1/review`, { scores: [], feedback: 'x' })).status).toBe(403);
   });
 
   it('validates the input', async () => {
     const mentor = await loginCookie(app, 'mentor@example.com');
     const student = await loginCookie(app, 'aluna@example.com');
     expect((await put(student, '/trail/7/submission', { text: 'x' })).status).toBe(400);
-    expect((await put(student, '/trail/1/submission', { text: '  ' })).status).toBe(400);
-    expect((await put(mentor, '/stages/1', { meetingAt: 'amanhã', task: '' })).status).toBe(400);
+    expect((await put(student, '/trail/1/work', { checks: [99], quiz: [] })).status).toBe(400);
+    expect((await put(mentor, '/stages/1', { meetingAt: null, task: '', callUrl: 'javascript:alert(1)' })).status).toBe(400);
+    expect((await put(mentor, '/stages/1', { meetingAt: 'amanhã', task: '', callUrl: '' })).status).toBe(400);
     expect((await get(mentor, '/students/00000000-0000-4000-8000-000000000000')).status).toBe(404);
   });
 });

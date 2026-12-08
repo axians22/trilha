@@ -76,6 +76,7 @@ model Stage {
   number    Int       @id
   meetingAt DateTime? @map("meeting_at") @db.Timestamptz(3)
   task      String    @default("")
+  callUrl   String    @default("") @map("call_url")
 
   @@map("stages")
 }
@@ -87,6 +88,13 @@ model Progress {
   attended    Boolean   @default(false)
   submission  String?
   submittedAt DateTime? @map("submitted_at") @db.Timestamptz(3)
+  /// Indexes of the homework items ticked.
+  checks      Int[]     @default([])
+  /// The option chosen on each quiz question, -1 when none.
+  quiz        Int[]     @default([])
+  /// The mentor's grades, 1 to 4 per criterion (0 = not graded).
+  scores      Int[]     @default([])
+  feedback    String    @default("")
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, stage])
