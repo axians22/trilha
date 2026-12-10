@@ -7,6 +7,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 NODE_BIN=/home/vieiralucas/.nvm/versions/node/v24.22.1/bin
 if [[ -d "$NODE_BIN" ]]; then export PATH="$NODE_BIN:$PATH"; fi
 
+if [[ ! -f "$ROOT/backend/.env" ]]; then
+  echo "Falta backend/.env: copie backend/.env.example e preencha (veja o README)." >&2
+  exit 1
+fi
+
 cd "$ROOT"
 docker compose up -d --wait db
 

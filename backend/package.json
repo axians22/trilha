@@ -10,6 +10,7 @@
     "prebuild": "prisma generate",
     "build": "nest build",
     "start": "node dist/main.js",
+    "prestart:dev": "prisma generate",
     "start:dev": "nest start --watch",
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",

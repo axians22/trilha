@@ -6,22 +6,38 @@ GitHub e LinkedIn, sessão opaca em cookie). Plano: `docs/claude-stack/plano-202
 - `backend/`: API NestJS na porta 3350, banco `trilha` no Postgres do `docker-compose.yaml` (porta 5435).
 - `frontend/`: React + Tailwind na porta 5190; o Vite repassa `/api` para a 3350.
 
-## Rodar em desenvolvimento
+## Rodar em desenvolvimento - 1
+
+Precisa de Git, Docker (com o `docker compose`) e Node 24.15 ou mais novo (`nvm use` lê o `.nvmrc`).
+
+Atalho, numa máquina nova:
 
 ```bash
-export PATH=/home/vieiralucas/.nvm/versions/node/v24.22.1/bin:$PATH
+git clone <repo> && cd trilha
+cp backend/.env.example backend/.env   # preencha ENCRYPTION_KEY, MENTOR_EMAILS e o login (ver abaixo)
+nvm install && nvm use
+./dev.sh                               # banco, migrações, API (3350) e site (5190)
+```
+
+O banco de cada máquina começa vazio: convites e dados não vão junto. Passo a passo, sem o `dev.sh`:
+
+```bash
+nvm use                            # Node 24
 docker compose up -d db            # na raiz da trilha: o Postgres da Trilha (porta 5435)
 
 cd backend
-cp .env.example .env               # preencha ENCRYPTION_KEY (openssl rand -base64 32) e os provedores
+cp .env.example .env               # ENCRYPTION_KEY (openssl rand -base64 32), MENTOR_EMAILS e os provedores
 npm install
 npx prisma migrate deploy
-npm run start:dev
+npm run start:dev                  # gera o cliente do Prisma e sobe a API na 3350
 
 cd ../frontend
 npm install
 npm run dev                        # http://localhost:5190
 ```
+
+Sem provedor de login configurado, dá para entrar direto: no `backend/.env`, `AUTH_DISABLED=true` e
+`DEV_USER_EMAIL` com um e-mail que esteja em `MENTOR_EMAILS` (mentor) ou em `ALLOWED_EMAILS` (aluno).
 
 ## Provedores de login
 

@@ -134,3 +134,13 @@
   "Entrar"; quem entrou vê o avatar, que abre um menu com nome, e-mail, papel, "Ver perfil" e "Sair" (fecha com Esc ou
   clique fora). Página nova `/perfil` com nome, e-mail e papel (o nome e a foto vêm do provedor de login).
 - O "Olá, nome" do aluno ficou só para leitor de tela. Testes de sair e de perfil atualizados em `App.spec.tsx`.
+
+## 2026-12-10: rodar num clone novo, em outra máquina
+
+- Num clone limpo o backend não compilava: `src/generated` (cliente do Prisma 7) fica fora do git e nem
+  `npm install` nem `prisma migrate deploy` o geram. Agora `npm run start:dev` roda `prisma generate` antes
+  (`prestart:dev`). Ficou fora do `postinstall` porque o Dockerfile roda `npm ci` antes de copiar o schema.
+- `.nvmrc` (Node 24); o README sem o caminho do Node desta máquina, com os requisitos, o atalho `./dev.sh` e o
+  login sem provedor (`AUTH_DISABLED`). O `dev.sh` avisa quando falta o `backend/.env`.
+- `.gitignore` ignora `.env.*` (exceto `.env.example`), para um `.env.prod` não entrar no commit.
+- Teste: clone limpo, `prestart:dev` e `tsc` ok no backend; `tsc` e `vite build` ok no frontend.
