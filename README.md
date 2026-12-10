@@ -6,7 +6,7 @@ GitHub e LinkedIn, sessão opaca em cookie). Plano: `docs/claude-stack/plano-202
 - `backend/`: API NestJS na porta 3350, banco `trilha` no Postgres do `docker-compose.yaml` (porta 5435).
 - `frontend/`: React + Tailwind na porta 5190; o Vite repassa `/api` para a 3350.
 
-## Rodar em desenvolvimento
+## Rodar em desenvolvimento - 1
 
 ```bash
 export PATH=/home/vieiralucas/.nvm/versions/node/v24.22.1/bin:$PATH
