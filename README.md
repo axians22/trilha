@@ -1,4 +1,4 @@
-# Trilha
+# Trilha - 1
 
 Site da mentoria de entrevistas, parceiro do Scalex. Aplicação separada, com repositório e banco próprios. Tem convites, acompanhamento das etapas e login igual ao do Scalex (Google, Microsoft,
 GitHub e LinkedIn, sessão opaca em cookie). Plano: `docs/claude-stack/plano-2026-12-07-trilha-login.md`.
