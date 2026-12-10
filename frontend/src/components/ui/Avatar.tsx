@@ -10,6 +10,7 @@ export function initials(name: string | null | undefined, email: string): string
 }
 
 const SIZES = {
+  sm: 'h-8 w-8 text-sm',
   lg: 'h-16 w-16 text-xl',
 } as const;
 
@@ -35,7 +36,7 @@ export function Avatar({ name, email = '', url, size = 'lg' }: AvatarProps) {
     <span
       aria-hidden="true"
       data-testid="avatar-initials"
-      className={`${frame} flex select-none items-center justify-center bg-[var(--text)] font-semibold text-[var(--bg)]`}
+      className={`${frame} flex select-none items-center justify-center bg-indigo-600 font-semibold text-white`}
     >
       {initials(name, email)}
     </span>

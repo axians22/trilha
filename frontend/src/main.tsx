@@ -4,9 +4,6 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthContext.tsx';
 import './index.css';
-import { applyTheme } from './lib/theme.ts';
-
-applyTheme();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found');

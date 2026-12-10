@@ -73,7 +73,7 @@ function StageForm({ stage }: { stage: Stage }) {
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="rounded-[14px] border border-[var(--line)] bg-[var(--panel)] px-4 py-3.5">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] shadow-sm px-4 py-3.5">
       <strong className="block font-display text-[34px] font-medium leading-tight">{value}</strong>
       <span className="text-sm text-[var(--text-soft)]">{label}</span>
     </div>
@@ -130,7 +130,7 @@ export function TurmaPage() {
         {students && chosen && (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <div className="min-w-0">
-              <div className="overflow-x-auto rounded-[14px] border border-[var(--line)] bg-[var(--panel)]">
+              <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--panel)] shadow-sm">
                 <table className="w-full border-collapse text-left text-[15px]">
                   <thead>
                     <tr className="text-[13px] text-[var(--text-soft)]">

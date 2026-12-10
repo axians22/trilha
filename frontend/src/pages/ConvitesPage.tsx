@@ -13,7 +13,7 @@ interface Page {
 }
 
 const PAGE_SIZE = 20;
-const PANEL = 'rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-7';
+const PANEL = 'rounded-xl border border-[var(--line)] bg-[var(--panel)] shadow-sm p-5 sm:p-7';
 
 /** The message the mentor pastes into LinkedIn. */
 const inviteMessage = (origin: string) =>
@@ -110,7 +110,7 @@ export function ConvitesPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Um ou vários, separados por vírgula ou linha"
-            className="rounded-[10px] border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]"
+            className="rounded-lg border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]"
           />
           <Button type="submit" disabled={busy}>
             Convidar

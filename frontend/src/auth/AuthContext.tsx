@@ -89,6 +89,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
+/** The signed-in person, or null outside an AuthProvider (tests of a single screen) or before signing in. */
+export function useOptionalMe(): AuthState['me'] | null {
+  return use(AuthContext)?.me ?? null;
+}
+
+/** The whole auth state, or null outside an AuthProvider (tests of a single screen). */
+export function useOptionalAuth(): AuthState | null {
+  return use(AuthContext);
+}
+
 export function useAuth(): AuthState {
   const ctx = use(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');

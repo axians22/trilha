@@ -30,9 +30,10 @@ export function toLocalInput(iso: string | null): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
+const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
+
 /** A calendar file (.ics) for a one-hour meeting. */
 export function calendarFile(title: string, iso: string, url: string): string {
-  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
   const start = new Date(iso).getTime();
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Trilha//PT', 'BEGIN:VEVENT', `UID:${stamp(start)}@trilha`, `DTSTAMP:${stamp(start)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + 3_600_000)}`, `SUMMARY:Trilha: ${title}`, ...(url ? [`URL:${url}`] : []), 'END:VEVENT', 'END:VCALENDAR'];
   return lines.join('\r\n');
@@ -45,5 +46,6 @@ export function addToCalendar(title: string, iso: string, url: string): void {
   link.click();
 }
 
-export const PANEL = 'rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-7';
-export const FIELD = 'w-full rounded-[10px] border border-[var(--line)] bg-[var(--bg)] p-3 text-[var(--text)]';
+export const PANEL = 'rounded-xl border border-[var(--line)] bg-[var(--panel)] shadow-sm p-5 sm:p-7';
+/** The roadpath input (index.css). */
+export const FIELD = 'field';

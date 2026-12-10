@@ -58,6 +58,15 @@ export function Check(props: IconProps) {
   );
 }
 
+/** A house: the "Início" stop of the trail. */
+export function Home(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />
+    </Svg>
+  );
+}
+
 export function Copy(props: IconProps) {
   return (
     <Svg {...props}>

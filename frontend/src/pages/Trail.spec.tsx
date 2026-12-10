@@ -1,8 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
 import { StudentPanel } from '../components/StudentPanel.tsx';
 import { StudentTrail } from '../components/StudentTrail.tsx';
+import { RoteiroPage } from './RoteiroPage.tsx';
 import { calendarFile, type Stage } from '../lib/trail.ts';
 import { mockApi } from '../test/fetch.ts';
 
@@ -19,6 +21,17 @@ it('the student ticks the homework and hands in the link', async () => {
   await userEvent.click(send);
   const bodies = fetch.mock.calls.filter(([, init]) => init?.method === 'PUT').map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toEqual([{ checks: [0, 1, 2], quiz: [] }, { text: 'https://example.com/x' }]);
+});
+
+it('the student opens Início and reads the guides open to everyone', async () => {
+  mockApi({ 'GET /trail': { status: 200, body: { stages: [stage] } } });
+  render(<StudentTrail />);
+  await userEvent.click(await screen.findByRole('button', { name: /Guias abertos a todos/ }));
+  const guides = screen.getByRole('region', { name: 'Início' });
+  expect(within(guides).getByText('O que melhorar no currículo')).toBeInTheDocument();
+  expect(within(guides).getByRole('heading', { name: 'Entrevista de RH' })).toBeInTheDocument();
+  expect(within(guides).getByRole('heading', { name: 'Histórias e comportamental' })).toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Diagnóstico' })).not.toBeInTheDocument();
 });
 
 it('the mentor grades a mock and marks the attendance', async () => {
@@ -38,4 +51,14 @@ it('the mentor grades a mock and marks the attendance', async () => {
 
 it('builds a one-hour calendar file', () => {
   expect(calendarFile('Diagnóstico', '2027-01-12T22:00:00.000Z', '')).toContain('DTEND:20270112T230000Z');
+});
+
+it('the mentor script holds the full material', () => {
+  render(
+    <MemoryRouter>
+      <RoteiroPage />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText('Salário sem cair na armadilha')).toBeInTheDocument();
+  expect(screen.getAllByText('Como conduzir')).toHaveLength(3);
 });

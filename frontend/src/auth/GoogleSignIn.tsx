@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Spinner } from '../components/ui/icons.tsx';
 import { Notice } from '../components/ui/Notice.tsx';
 import { api, errorMessage } from '../lib/api.ts';
-import { type ResolvedTheme, useResolvedTheme } from '../lib/theme.ts';
 import type { AuthConfig } from '../lib/types.ts';
 import { useAuth } from './AuthContext.tsx';
 
@@ -24,14 +23,14 @@ const BUTTON_MAX_WIDTH = 320;
 const BUTTON_MIN_WIDTH = 200;
 
 /**
- * Options for google.accounts.id.renderButton: a dark pill on the dark theme, the bordered white pill on the light
- * one, in Portuguese like the rest of the site. `available` is the room the container has (0 when unknown).
+ * Options for google.accounts.id.renderButton: the bordered white pill (the site is light only), in Portuguese like
+ * the rest of the site. `available` is the room the container has (0 when unknown).
  */
-export function googleButtonOptions(theme: ResolvedTheme, available: number) {
+export function googleButtonOptions(available: number) {
   const width = available > 0 ? Math.max(BUTTON_MIN_WIDTH, Math.min(BUTTON_MAX_WIDTH, Math.floor(available))) : BUTTON_MAX_WIDTH;
   return {
     type: 'standard',
-    theme: theme === 'dark' ? 'filled_black' : 'outline',
+    theme: 'outline',
     size: 'large',
     text: 'continue_with',
     shape: 'pill',
@@ -75,7 +74,6 @@ export function GoogleSignIn({ config, onSignedIn, disabled = false }: { config:
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const buttonRef = useRef<HTMLDivElement>(null);
-  const theme = useResolvedTheme();
   const onSignedInRef = useRef(onSignedIn);
   useEffect(() => {
     onSignedInRef.current = onSignedIn;
@@ -111,7 +109,7 @@ export function GoogleSignIn({ config, onSignedIn, disabled = false }: { config:
     };
   }, [clientId, refresh]);
 
-  // Google's button, drawn again whenever the theme changes.
+  // Google's button.
   useEffect(() => {
     if (!clientId) return;
     let cancelled = false;
@@ -121,22 +119,20 @@ export function GoogleSignIn({ config, onSignedIn, disabled = false }: { config:
         if (cancelled || !el || !window.google) return;
         initializeOnce(window.google.accounts.id, clientId);
         el.replaceChildren();
-        window.google.accounts.id.renderButton(el, googleButtonOptions(theme, el.clientWidth));
+        window.google.accounts.id.renderButton(el, googleButtonOptions(el.clientWidth));
       })
       .catch(() => !cancelled && setError('Não foi possível carregar o login do Google. Verifique a internet.'));
     return () => {
       cancelled = true;
     };
-  }, [clientId, theme]);
+  }, [clientId]);
 
   if (!clientId) return null;
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
       {/*
-        Google draws its own button (an iframe) here; the height is reserved so the panel does not jump. The iframe's
-        page is light-scheme: inheriting the dark color-scheme would paint an opaque white box behind it, so the
-        container says "light" (the button itself follows the theme through googleButtonOptions).
+        Google draws its own button (an iframe) here; the height is reserved so the panel does not jump.
       */}
       <div
         ref={buttonRef}

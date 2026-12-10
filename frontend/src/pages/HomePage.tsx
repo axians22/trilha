@@ -39,7 +39,7 @@ export function HomePage() {
 
         <section
           aria-labelledby="entrar"
-          className="rounded-[18px] border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start"
+          className="rounded-xl border border-[var(--line)] bg-[var(--panel)] shadow-sm p-5 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start"
         >
           <h2 id="entrar" className="m-0 text-2xl">
             Entrar

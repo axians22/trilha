@@ -4,16 +4,22 @@ import { BRING, HOMEWORK, QUIZ } from '../lib/stage-content.ts';
 import { addToCalendar, dayOfMonth, FIELD, hour, isToday, PANEL, shortDate, type Stage, weekdayMonth } from '../lib/trail.ts';
 import { Rubric } from './Rubric.tsx';
 import { HrReading, ProfileReading, StarReading } from './StageReading.tsx';
-import { stop, stopLabel } from './TrailSteps.tsx';
+import { stop } from './TrailSteps.tsx';
 import { Button } from './ui/Button.tsx';
 import { buttonClass } from './ui/button-styles.ts';
+import { StageBadge } from './StageIcons.tsx';
 import { Check } from './ui/icons.tsx';
 import { Notice } from './ui/Notice.tsx';
 
 const title = (n: number) => stop(n)?.title ?? '';
+/** The trail on the left, step by step like "Como funciona" on the home page: a dot, the name and one line under it. */
+const step = (here: boolean) =>
+  `relative grid w-full cursor-pointer grid-cols-[44px_minmax(0,1fr)] items-center gap-3.5 rounded-lg border-0 px-2 py-1.5 text-left text-[var(--text)] ${here ? 'bg-[var(--panel)] ring-1 ring-[var(--accent)]' : 'bg-transparent hover:bg-[var(--panel)]'}`;
+/** The "Início" stop is not a stage: it only opens the guides. */
+const GUIDES = -2;
 const SECTION = 'mt-4 border-t border-[var(--line)] pt-4';
 const OK = 'm-0 flex items-center gap-1.5 font-semibold text-[var(--ok-ink)]';
-const HERO_BUTTON = 'min-h-11 cursor-pointer rounded-[10px] border border-current bg-transparent px-4 text-[15px] font-semibold';
+const HERO_BUTTON = 'min-h-11 cursor-pointer rounded-lg border border-indigo-200 bg-white px-4 text-[15px] font-semibold text-indigo-700 hover:bg-indigo-50';
 
 /** The inverted band on top: what comes next. */
 function Hero({ stages, onOpen }: { stages: Stage[]; onOpen: (n: number) => void }) {
@@ -23,16 +29,16 @@ function Hero({ stages, onOpen }: { stages: Stage[]; onOpen: (n: number) => void
   const shown = selfPaced ? first : next;
   const when = shown?.meetingAt ?? null;
   return (
-    <section aria-label="Próximo passo" className="grid items-center gap-5 rounded-[18px] bg-[var(--text)] p-5 text-[var(--bg)] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8 sm:p-8">
-      <div className="text-center font-display leading-none sm:border-r sm:border-current sm:pr-8">
+    <section aria-label="Próximo passo" className="grid items-center gap-5 rounded-xl border border-indigo-100 bg-indigo-50 p-5 text-slate-900 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8 sm:p-8">
+      <div className="text-center font-display leading-none text-indigo-700 sm:border-r sm:border-indigo-200 sm:pr-8">
         <small className="mb-1.5 block text-sm font-semibold">{!next ? 'Concluída' : selfPaced ? 'Antes de' : when && isToday(when) ? 'Hoje' : `Encontro ${next.number}`}</small>
         <strong className="block text-[56px] font-medium">{when ? dayOfMonth(when) : '--'}</strong>
         <span className="text-[15px]">{when ? weekdayMonth(when) : 'a combinar'}</span>
       </div>
       <div className="min-w-0">
-        <p className="m-0 opacity-75">{!next ? 'Todas as etapas estão feitas' : selfPaced ? `${next.number === 0 ? 'Etapa de RH' : 'Primeiro passo'} · no seu ritmo` : `Encontro ${next.number} de 6 · ${when ? `${shortDate(when)}, ${hour(when)}` : 'data a combinar'}`}</p>
+        <p className="m-0 text-slate-600">{!next ? 'Todas as etapas estão feitas' : selfPaced ? `${next.number === 0 ? 'Etapa de RH' : 'Primeiro passo'} · no seu ritmo` : `Encontro ${next.number} de 6 · ${when ? `${shortDate(when)}, ${hour(when)}` : 'data a combinar'}`}</p>
         <h2 className="m-0 my-1 text-[clamp(22px,3vw,30px)]">{next ? title(next.number) : 'Mentoria concluída'}</h2>
-        <p className="m-0 opacity-75">
+        <p className="m-0 text-slate-600">
           {!next
             ? 'Siga o seu plano de 30 dias e as candidaturas. Boa sorte nas entrevistas.'
             : selfPaced
@@ -207,9 +213,32 @@ function Detail({ stage, onChanged }: { stage: Stage; onChanged: () => Promise<v
           <div className={SECTION}>
             <h3 className="m-0 mb-2 text-[17px]">Retorno do mentor</h3>
             {stage.scores.some(Boolean) && <Rubric scores={stage.scores} />}
-            {stage.feedback ? <p className="m-0 mt-3 whitespace-pre-wrap rounded-[10px] bg-[var(--bg)] p-3 text-[15px]">{stage.feedback}</p> : <p className="m-0 text-[var(--text-soft)]">{n > 0 ? 'Aparece aqui depois do encontro.' : 'Aparece aqui quando o mentor revisar.'}</p>}
+            {stage.feedback ? <p className="m-0 mt-3 whitespace-pre-wrap rounded-lg bg-[var(--bg)] p-3 text-[15px]">{stage.feedback}</p> : <p className="m-0 text-[var(--text-soft)]">{n > 0 ? 'Aparece aqui depois do encontro.' : 'Aparece aqui quando o mentor revisar.'}</p>}
           </div>
       )}
+    </section>
+  );
+}
+
+/** "Início": the three guides, open to everyone from day one (they are also read inside their own stages). */
+function Guides() {
+  return (
+    <section aria-label="Início" className={`${PANEL} min-w-0`}>
+      <span className="mb-2.5 inline-block rounded-full bg-[var(--stop)] px-2.5 py-0.5 text-[13px] font-semibold">Aberto a todos</span>
+      <h2 className="m-0 text-2xl">Início</h2>
+      <p className="m-0 mt-1 text-[var(--text-soft)]">Os guias que você pode ler a qualquer momento, antes ou durante a mentoria.</p>
+      <div className={SECTION}>
+        <h3 className="m-0 mb-2 text-xl">Currículo e LinkedIn</h3>
+        <ProfileReading />
+      </div>
+      <div className={SECTION}>
+        <h3 className="m-0 mb-2 text-xl">Entrevista de RH</h3>
+        <HrReading />
+      </div>
+      <div className={SECTION}>
+        <h3 className="m-0 mb-2 text-xl">Histórias e comportamental</h3>
+        <StarReading />
+      </div>
     </section>
   );
 }
@@ -234,6 +263,7 @@ export function StudentTrail() {
 
   if (!stages?.length) return error ? <Notice tone="warn">{error}</Notice> : null;
   const current = stages.find((s) => !s.done)?.number ?? 6;
+  const showGuides = chosen === GUIDES;
   const open = stages.find((s) => s.number === (chosen ?? current)) ?? stages[0];
 
   return (
@@ -250,24 +280,35 @@ export function StudentTrail() {
         </p>
       </div>
       <div className="grid items-start gap-6 md:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
-        <ol aria-label="Etapas" className="relative m-0 list-none p-0 before:absolute before:bottom-8 before:left-[22.5px] before:top-8 before:w-[3px] before:bg-[var(--line)] before:content-['']">
-          {stages.map((s) => (
-            <li key={s.number}>
-              <button type="button" aria-current={s.number === open.number} onClick={() => setChosen(s.number)} className="relative grid w-full cursor-pointer grid-cols-[48px_minmax(0,1fr)] items-center gap-3.5 border-0 bg-transparent py-2 text-left text-[var(--text)]">
-                <span className={`z-[1] grid h-12 w-12 place-items-center rounded-full border-[3px] border-[var(--bg)] font-display text-lg font-semibold ${s.done ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--text)] text-[var(--bg)] ring-4 ring-[var(--stop)]'}`}>
-                  {s.done ? <Check size={20} /> : stopLabel(s.number)}
-                </span>
-                <span className={`rounded-xl border bg-[var(--panel)] px-3.5 py-2.5 ${s.number === open.number ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]' : 'border-[var(--line)]'}`}>
-                  <span className="block text-[15px] font-semibold">{title(s.number)}</span>
-                  <span className="block text-[13px] text-[var(--text-soft)]">
-                    {s.number <= 0 ? 'No seu ritmo' : s.meetingAt ? shortDate(s.meetingAt) : 'Data a combinar'} · {s.done ? 'Concluída' : 'Aberta'}
+        <ol aria-label="Etapas" className="relative m-0 list-none p-0 before:absolute before:bottom-6 before:left-[28.5px] before:top-6 before:w-[3px] before:rounded-full before:bg-[var(--line)] before:content-['']">
+          <li>
+            <button type="button" aria-current={showGuides} onClick={() => setChosen(GUIDES)} className={step(showGuides)}>
+              <StageBadge number={GUIDES} here={showGuides} />
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold leading-snug">Início</span>
+                <span className="block text-sm text-[var(--text-soft)]">Guias abertos a todos</span>
+              </span>
+            </button>
+          </li>
+          {stages.map((s) => {
+            const here = !showGuides && s.number === open.number;
+            return (
+              <li key={s.number}>
+                <button type="button" aria-current={here} onClick={() => setChosen(s.number)} className={step(here)}>
+                  <StageBadge number={s.number} done={s.done} here={here} />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold leading-snug">{title(s.number)}</span>
+                    <span className="block text-sm text-[var(--text-soft)]">
+                      {s.number > 0 && s.meetingAt ? `Encontro ${s.number}, ${shortDate(s.meetingAt)}` : stop(s.number)?.detail}
+                      {s.done ? ' · Concluída' : ''}
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
         </ol>
-        <Detail key={`${open.number}-${open.delivered}`} stage={open} onChanged={load} />
+        {showGuides ? <Guides /> : <Detail key={`${open.number}-${open.delivered}`} stage={open} onChanged={load} />}
       </div>
     </div>
   );

@@ -71,7 +71,9 @@ describe('App routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeInTheDocument();
     expect(screen.getByText('Aluno')).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Conta de Ana' }));
+    expect(screen.getByRole('menuitem', { name: 'Ver perfil' })).toHaveAttribute('href', '/perfil');
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sair' }));
 
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
     expect(where()).toBe('/');
@@ -92,10 +94,19 @@ describe('App routes', () => {
   it('stays signed in and says why when Sair cannot reach the server', async () => {
     mockApi({ 'GET /me': { status: 200, body: ANA }, 'GET /trail': { status: 200, body: { stages: [] } }, 'POST /auth/logout': { status: 503 } });
     renderAt('/inicio');
-    await userEvent.click(await screen.findByRole('button', { name: 'Sair' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Conta de Ana' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Não foi possível sair/);
     expect(where()).toBe('/inicio');
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled();
+    expect(screen.getByRole('menuitem', { name: 'Sair' })).toBeEnabled();
+  });
+
+  it('shows the profile of the signed-in person on /perfil', async () => {
+    mockApi({ 'GET /me': { status: 200, body: ANA } });
+    renderAt('/perfil');
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText(ANA.email).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Aluno').length).toBeGreaterThan(0);
   });
 
   it('says the session ended when a request comes back 401 while signed in', async () => {

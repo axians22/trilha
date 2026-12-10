@@ -13,7 +13,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-// jsdom has no matchMedia: the theme hook reads prefers-color-scheme through it.
+// jsdom has no matchMedia: some components read media queries through it.
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({

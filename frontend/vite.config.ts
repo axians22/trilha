@@ -18,7 +18,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['src/**/*.spec.ts', 'src/**/*.spec.tsx'],
+    // Os estudos de DSA vieram do roadpath com testes *.test.js(x).
+    include: ['src/**/*.spec.ts', 'src/**/*.spec.tsx', 'src/estudos/**/*.test.js', 'src/estudos/**/*.test.jsx'],
     setupFiles: ['./src/test/setup.ts'],
     testTimeout: 30_000,
     hookTimeout: 30_000,

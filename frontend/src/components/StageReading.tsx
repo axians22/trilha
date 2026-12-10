@@ -12,7 +12,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const Trap = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="mt-3 rounded-r-[10px] border-l-[3px] border-[var(--accent)] bg-[var(--bg)] px-3.5 py-3 text-[15px]">
+  <div className="mt-3 rounded-r-lg border-l-[3px] border-[var(--accent)] bg-[var(--bg)] px-3.5 py-3 text-[15px]">
     <strong className="block">{title}</strong>
     {children}
   </div>
@@ -71,7 +71,7 @@ export function HrReading() {
       </Section>
       <Section title="Um motivo muito bom para sair">
         <p>Responda em três partes: o motivo em uma frase, um pouco de contexto e por que esta vaga é o próximo passo. Termine sempre falando da vaga, não do emprego atual.</p>
-        <p lang="en" className="m-0 rounded-[10px] bg-[var(--bg)] p-3 text-[15px]">
+        <p lang="en" className="m-0 rounded-lg bg-[var(--bg)] p-3 text-[15px]">
           &quot;I&apos;ve grown a lot at my current company, where I led the migration of our payments system. Now I want to build a product used worldwide, in an English-speaking team, and this role is exactly that next step.&quot;
         </p>
         <Trap title="Evite">Reclamar do chefe ou da empresa, dizer que é só pelo dinheiro e o genérico &quot;não tenho espaço para crescer&quot;, sem dizer para onde quer crescer.</Trap>
@@ -92,7 +92,7 @@ export function HrReading() {
         <p>Muitas triagens incluem um teste curto antes de passar você para o time: uma pergunta de Big O, um problema rápido de lista ou string, ou um &quot;como você desenharia X?&quot;. O que derruba é resolver em silêncio e entregar a resposta sem explicar: fale o raciocínio em voz alta.</p>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10em),1fr))] gap-2">
           {BIG_O.map(([cost, what]) => (
-            <div key={cost} className="rounded-[10px] bg-[var(--bg)] px-3 py-2.5 text-sm">
+            <div key={cost} className="rounded-lg bg-[var(--bg)] px-3 py-2.5 text-sm">
               <strong className="block font-display text-lg text-[var(--accent-ink)]">{cost}</strong>
               {what}
             </div>
@@ -101,7 +101,7 @@ export function HrReading() {
         <p className="mb-2 mt-3">
           <strong>Inverter uma lista</strong>, com dois ponteiros que se encontram no meio:
         </p>
-        <pre className="m-0 overflow-x-auto rounded-[10px] bg-[var(--text)] p-3.5 text-sm text-[var(--bg)]">{CODE}</pre>
+        <pre className="m-0 overflow-x-auto rounded-lg bg-[var(--text)] p-3.5 text-sm text-[var(--bg)]">{CODE}</pre>
       </Section>
       <Section title="Quando o RH é uma IA">
         <p className="m-0">A primeira etapa pode ser um chatbot com perguntas eliminatórias ou um entrevistador de IA por voz. Ali conta menos olhar para a câmera e mais ser específico: resposta vaga é marcada do mesmo jeito que um humano marcaria. Responda com nomes, números e exemplos.</p>
@@ -177,7 +177,7 @@ export function StarReading() {
       <p className="text-[15px]">Na entrevista comportamental, as perguntas começam com &quot;Tell me about a time when...&quot; (Me conte uma vez em que...). Quem improvisa se perde; quem tem histórias prontas responde em 2 minutos, com começo, meio e fim. Cada história tem cinco partes:</p>
       <div className="grid gap-2">
         {STAR.map(([letter, name, what]) => (
-          <div key={letter} className="grid grid-cols-[44px_1fr] gap-3 rounded-[10px] bg-[var(--bg)] px-3 py-2.5 text-[15px]">
+          <div key={letter} className="grid grid-cols-[44px_1fr] gap-3 rounded-lg bg-[var(--bg)] px-3 py-2.5 text-[15px]">
             <strong className="text-center font-display text-2xl leading-none text-[var(--accent-ink)]">{letter}</strong>
             <span>
               <strong className="block">{name}</strong>

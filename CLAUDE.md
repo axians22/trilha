@@ -6,9 +6,17 @@ do `docker-compose.yaml` (porta 5435). Documentação em `docs/claude-stack/` (p
 
 ## Frontend
 - Interface em **português**. Documentação em português.
-- Visual do mockup "Trilha mockup": gelo #e9eff0, tinta #172228, azul-petróleo #6fb3b8 (sem rosa) (suavizados para conforto visual); Space Grotesk + Inter; tema claro e
-  escuro; cor só por token CSS (`frontend/src/index.css`).
-- Sem emojis na interface. Ícones são SVG de `frontend/src/components/ui/icons.tsx`.
+- Visual igual ao do roadpath (`/home/vieiralucas/projects/git-repo/roadpath/client`), desde 2026-12-09: fundo branco,
+  texto slate, `.panel`, botões `.btn-primary` índigo / `.btn-secondary` / `.btn-ghost`, `.field`, caixas de caderno
+  pink/sky/emerald/amber/violet; paleta padrão do Tailwind; fonte do sistema; só tema claro (`frontend/src/index.css`).
+- As telas da trilha, da turma e do login pintam as cores pelos tokens de `frontend/src/index.css` (valores da
+  paleta do roadpath). Cabeçalho branco fixo de 57px (a barra fixa dos estudos fica logo abaixo), com a conta em
+  `components/AccountMenu.tsx` (Entrar, Ver perfil, Sair).
+- Sem emojis na interface. Ícones são SVG de `frontend/src/components/ui/icons.tsx`; os das etapas da trilha em
+  `components/StageIcons.tsx` (traço do roadpath); nos estudos, `frontend/src/estudos/glyphs.jsx`. ✓ ✗ ← → podem
+  ser texto, ▶ ◀ não (viram emoji).
+- `/aprender`: os 12 estudos de Data Structures & Algorithms copiados do roadpath (`frontend/src/estudos/`, em JS,
+  conteúdo em inglês); o concluído de cada tópico fica no navegador.
 - Todas as etapas da trilha ficam abertas desde o início; uma etapa conta como concluída com presença e tarefa
   entregue.
 
