@@ -7,9 +7,15 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 NODE_BIN=/home/vieiralucas/.nvm/versions/node/v24.22.1/bin
 if [[ -d "$NODE_BIN" ]]; then export PATH="$NODE_BIN:$PATH"; fi
 
+# Primeira vez: cria o backend/.env a partir do modelo, com uma ENCRYPTION_KEY nova (sem login, como mentor).
 if [[ ! -f "$ROOT/backend/.env" ]]; then
-  echo "Falta backend/.env: copie backend/.env.example e preencha (veja o README)." >&2
-  exit 1
+  node -e '
+    const fs = require("fs"), crypto = require("crypto");
+    const [from, to] = process.argv.slice(1);
+    const key = crypto.randomBytes(32).toString("base64");
+    fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/^ENCRYPTION_KEY=.*$/m, "ENCRYPTION_KEY=" + key), { mode: 0o600 });
+  ' "$ROOT/backend/.env.example" "$ROOT/backend/.env"
+  echo "Criado backend/.env (sem login: entra como dev@exemplo.com, mentor)."
 fi
 
 cd "$ROOT"

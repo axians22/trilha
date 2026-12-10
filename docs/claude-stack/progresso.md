@@ -144,3 +144,8 @@
   login sem provedor (`AUTH_DISABLED`). O `dev.sh` avisa quando falta o `backend/.env`.
 - `.gitignore` ignora `.env.*` (exceto `.env.example`), para um `.env.prod` não entrar no commit.
 - Teste: clone limpo, `prestart:dev` e `tsc` ok no backend; `tsc` e `vite build` ok no frontend.
+- Sem login em desenvolvimento: o `.env.example` vem com `AUTH_DISABLED=true` e `DEV_USER_EMAIL=dev@exemplo.com`,
+  que também está em `MENTOR_EMAILS` (o guard exige que o e-mail seja permitido). Produção ignora o
+  `AUTH_DISABLED`. Na primeira vez, o `dev.sh` cria o `backend/.env` a partir do modelo, com uma `ENCRYPTION_KEY`
+  nova (gerada pelo Node, que também existe no Mac) e permissão 600. Teste no `env.spec.ts` garante que o modelo
+  sobe sem login, como mentor.

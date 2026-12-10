@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv as parseEnvFile } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { validTestEnv } from '../../test/env.js';
 import { AppConfig, EnvValidationError, parseEnv } from './env.js';
@@ -21,6 +23,13 @@ describe('parseEnv', () => {
     expect(text).toContain('APP_ORIGINS');
     expect(text).toContain('GITHUB_CLIENT_SECRET');
     expect(text).not.toContain('short-secret-value');
+  });
+
+  it('.env.example runs locally without login, as a mentor, once dev.sh fills the key', () => {
+    const example = parseEnvFile(readFileSync(new URL('../../.env.example', import.meta.url), 'utf8'));
+    const config = new AppConfig(parseEnv({ ...example, ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64') }));
+    expect(config.authDisabled).toBe(true);
+    expect(config.mentorEmails).toContain(config.devUserEmail);
   });
 
   it('production needs HTTPS cookies and explicit origins; AUTH_DISABLED is ignored there', () => {

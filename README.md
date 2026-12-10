@@ -10,23 +10,27 @@ GitHub e LinkedIn, sessão opaca em cookie). Plano: `docs/claude-stack/plano-202
 
 Precisa de Git, Docker (com o `docker compose`) e Node 24.15 ou mais novo (`nvm use` lê o `.nvmrc`).
 
-Atalho, numa máquina nova:
+Numa máquina nova:
 
 ```bash
 git clone <repo> && cd trilha
-cp backend/.env.example backend/.env   # preencha ENCRYPTION_KEY, MENTOR_EMAILS e o login (ver abaixo)
 nvm install && nvm use
-./dev.sh                               # banco, migrações, API (3350) e site (5190)
+./dev.sh                           # cria o backend/.env, sobe banco, migrações, API (3350) e site (5190)
 ```
 
-O banco de cada máquina começa vazio: convites e dados não vão junto. Passo a passo, sem o `dev.sh`:
+Em desenvolvimento não há login: o `backend/.env` vem com `AUTH_DISABLED=true` e todo acesso entra como
+`dev@exemplo.com`, que é mentor. Para ver a tela do aluno, troque o `DEV_USER_EMAIL` por um e-mail de
+`ALLOWED_EMAILS`; para testar o login de verdade, `AUTH_DISABLED=false` e um provedor (abaixo). O banco de cada
+máquina começa vazio: convites e dados não vão junto.
+
+Passo a passo, sem o `dev.sh`:
 
 ```bash
 nvm use                            # Node 24
 docker compose up -d db            # na raiz da trilha: o Postgres da Trilha (porta 5435)
 
 cd backend
-cp .env.example .env               # ENCRYPTION_KEY (openssl rand -base64 32), MENTOR_EMAILS e os provedores
+cp .env.example .env               # preencha ENCRYPTION_KEY (openssl rand -base64 32)
 npm install
 npx prisma migrate deploy
 npm run start:dev                  # gera o cliente do Prisma e sobe a API na 3350
@@ -36,12 +40,9 @@ npm install
 npm run dev                        # http://localhost:5190
 ```
 
-Sem provedor de login configurado, dá para entrar direto: no `backend/.env`, `AUTH_DISABLED=true` e
-`DEV_USER_EMAIL` com um e-mail que esteja em `MENTOR_EMAILS` (mentor) ou em `ALLOWED_EMAILS` (aluno).
-
 ## Provedores de login
 
-Cada provedor só aparece na tela quando as duas variáveis dele estão preenchidas no `.env`.
+Só para produção ou para testar o login (`AUTH_DISABLED=false`). Cada provedor só aparece na tela quando as duas variáveis dele estão preenchidas no `.env`.
 
 | Provedor | Variáveis | Onde cadastrar o retorno |
 |---|---|---|
